@@ -4,10 +4,10 @@
    ========================================================= */
 
 // WhatsApp que recibe las confirmaciones (código de país + número, sin signos)
-const WHATSAPP = '18299737147';
+const WHATSAPP = '18299194528'; // 829-919-4528
 
 const TEXTO_BIENVENIDA = 'Bienvenidos a mi revelación';
-const TEXTO_FRASE      = 'pronto sabré lo que soy…';
+const TEXTO_FRASE      = 'pronto sabrán lo que soy…';
 const DURACION_BIENVENIDA = 8200; // ms que dura la pantalla de bienvenida
 
 /* ---------- Referencias ---------- */
@@ -518,38 +518,16 @@ function lanzarConfeti(colores) {
 }
 
 /* =========================================================
-   11. CONFIRMAR ASISTENCIA  (nombre + cantidad → WhatsApp)
+   11. CONFIRMAR ASISTENCIA  (botón → WhatsApp con mensaje listo)
    ========================================================= */
-const rsvpNombre = $('rsvpNombre');
-const rsvpCantidad = $('rsvpCantidad');
-const cantidadValida = () => Math.min(10, Math.max(1, parseInt(rsvpCantidad.value, 10) || 1));
-$('ctMenos').addEventListener('click', () => { rsvpCantidad.value = Math.max(1, cantidadValida() - 1); });
-$('ctMas').addEventListener('click', () => { rsvpCantidad.value = Math.min(10, cantidadValida() + 1); });
-rsvpCantidad.addEventListener('change', () => { rsvpCantidad.value = cantidadValida(); });
-rsvpNombre.addEventListener('input', () => { $('rsvpEstado').textContent = ''; $('rsvpEstado').classList.remove('error'); });
-
-function mensajeWhatsApp(nombre, cantidad) {
-  const lineas = [
-    '¡Hola! Confirmo mi asistencia a la revelación de género de Baby Torres Rosario 🤎',
-    '',
-    `👤 Nombre: ${nombre}`,
-    `✅ Asistiremos: ${cantidad} ${cantidad === 1 ? 'persona' : 'personas'}`
-  ];
-  if (miVoto) lineas.push(`🎈 Mi predicción: ${EQUIPOS[miVoto].nombre}`);
+function mensajeWhatsApp() {
+  const lineas = ['¡Hola! Confirmo mi asistencia a la revelación de género de Baby Torres Rosario 🤎'];
+  if (miVoto) lineas.push('', `🎈 Mi predicción: ${EQUIPOS[miVoto].nombre}`);
   return lineas.join('\n');
 }
 
 $('rsvpEnviar').addEventListener('click', () => {
-  const nombre = rsvpNombre.value.trim();
-  if (!nombre) {
-    $('rsvpEstado').textContent = 'Escribe tu nombre para confirmar 🤎';
-    $('rsvpEstado').classList.add('error');
-    rsvpNombre.focus();
-    return;
-  }
-  const cantidad = cantidadValida();
-  guardar(claveInvitado('rsvp'), { nombre, cantidad });
-  const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensajeWhatsApp(nombre, cantidad))}`;
+  const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensajeWhatsApp())}`;
   window.__ultimoWa = url;
   const a = document.createElement('a');
   a.href = url; a.target = '_blank'; a.rel = 'noopener';
@@ -557,7 +535,4 @@ $('rsvpEnviar').addEventListener('click', () => {
   lanzarConfeti(['#c89b62', '#e2c08d', '#8a5d3b', '#f3e2c2']);
 });
 
-function restaurarRsvp() {
-  const r = leer(claveInvitado('rsvp'));
-  if (r && r.nombre) { rsvpNombre.value = r.nombre; rsvpCantidad.value = r.cantidad || 1; }
-}
+function restaurarRsvp() {}
